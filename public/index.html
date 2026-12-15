@@ -43,7 +43,38 @@
 <section id="game" class="screen"><div class="battlehead"><span class="pill" id="gameLevel">JLPT N3</span><span class="pill" id="clock">⏱ 90</span></div><div class="arena"><div class="fighter"><div class="avatar">🧑‍🎓</div><b id="myName">你</b><div class="hp"><div id="myBar"></div></div><div class="hptext" id="myHp">100 HP</div></div><div class="vs">VS</div><div class="fighter enemy"><div class="avatar">⚔️</div><b id="enemyName">對手</b><div class="hp"><div id="enemyBar"></div></div><div class="hptext" id="enemyHp">100 HP</div></div></div><div class="card question"><div class="pill" id="qLevel">N3 單字</div><div class="qword" id="word">曖昧</div><div class="reading" id="reading">あいまい</div><div class="studytools"><button id="kanjiToggle" class="toolbtn active" type="button" aria-pressed="true">漢字：開</button><button id="speakWord" class="toolbtn" type="button">🔊 播放日文發音</button></div><p id="displayHint" class="toolhint">顯示漢字與假名讀音</p><p class="muted">選出正確的中文意思，答對就攻擊對手！</p><div id="answers" class="answers"></div><div id="feedback" class="feedback" aria-live="polite"></div><p class="muted" id="questionStatus" style="font-size:12px">每位玩家獨立答題，互相即時扣血。</p></div></section>
 <section id="result" class="screen"><div class="card result"><div class="emoji" id="resultEmoji">🏆</div><h2 id="resultTitle">對戰結束</h2><p id="resultDesc" class="muted"></p><div class="stats"><div class="stat"><b id="myCorrect">0</b><small>我的答對題數</small></div><div class="stat"><b id="myAccuracy">0%</b><small>我的正確率</small></div></div><button id="backHome" class="primary wide">回首頁</button></div></section>
 <div class="foot">手機、平板、電腦皆可使用 · 每場最多 2 位玩家</div></main>
-<script src="/socket.io/socket.io.js">
+<script src="/socket.io/socket.io.js"></script><script>
+</script><script>
+const socket=io();const $=id=>document.getElementById(id);let level="N3",room=null,myId=null,myStats={correct:0,answered:0},lastQuestion=null,answeredLock=false,roomState=null,showKanji=true;
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active")}
+document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{document.querySelectorAll(".level").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");level=b.dataset.l});
+$("joinToggle").onclick=()=>{$("joinArea").classList.toggle("hidden");$("homeMsg").textContent=""};
+function name(){return $("name").value.trim().slice(0,12)||"玩家"}
+$("create").onclick=()=>{if(!socket.connected){$("homeMsg").textContent="正在連線，請稍候再試。";return}socket.emit("room:create",{name:name(),level},res=>{if(!res.ok){$("homeMsg").textContent=res.error;return}enterRoom(res)})};
+$("join").onclick=()=>{let code=$("roomInput").value.trim().toUpperCase();if(code.length!==4){$("homeMsg").textContent="請輸入 4 碼房間代碼。";return}socket.emit("room:join",{name:name(),code},res=>{if(!res.ok){$("homeMsg").textContent=res.error;return}enterRoom(res)})};
+function enterRoom(res){room=res.room.code;myId=res.you;roomState=res.room;renderLobby();show("lobby")}
+function renderLobby(){if(!roomState)return;$("roomCode").textContent=roomState.code;$("lobbyPlayers").innerHTML=roomState.players.map(p=>`<div class="playerbox"><div class="avatar">🧑‍🎓</div><b>${escapeHtml(p.name)}</b><span class="badge">${p.id===myId?"你":"已加入"}</span></div>`).join("")+(roomState.players.length<2?'<div class="playerbox"><div class="avatar">❔</div><b>等待玩家</b><span class="badge">尚未加入</span></div>':"");let ready=roomState.players.length===2;$("begin").disabled=!ready||roomState.players[0].id!==myId;$("begin").textContent=ready?(roomState.players[0].id===myId?"開始對戰":"等待房主開始"):"等待第二位玩家";$("lobbyMsg").textContent=ready?"兩位玩家都已就緒！房主可以開始。":"把房間代碼傳給朋友，等待對方加入。"}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("begin").onclick=()=>socket.emit("game:begin");
+$("leave").onclick=()=>{socket.disconnect();socket.connect();room=null;show("home")};
+socket.on("room:update",r=>{roomState=r;if($("lobby").classList.contains("active"))renderLobby();if($("game").classList.contains("active"))renderBattle(r)});
+socket.on("room:ready",()=>{$("lobbyMsg").textContent="朋友已加入！房主可以開始對戰。"});
+socket.on("game:start",d=>{level=d.level;myStats={correct:0,answered:0};$("gameLevel").textContent="JLPT "+d.level;$("clock").textContent="⏱ "+d.duration;$("feedback").textContent="比賽開始！";show("game")});
+socket.on("timer",t=>$("clock").textContent="⏱ "+t);
+socket.on("question",q=>{lastQuestion=q;answeredLock=false;renderWord();$("qLevel").textContent=level+" 單字";$("feedback").textContent="";$("feedback").className="feedback";$("answers").innerHTML="";q.choices.forEach(choice=>{let b=document.createElement("button");b.className="answer";b.textContent=choice;b.onclick=()=>pick(b,choice);$("answers").appendChild(b)})});
+
+function renderWord(){if(!lastQuestion)return;$("word").textContent=showKanji?lastQuestion.word:lastQuestion.reading;$("reading").textContent=showKanji?lastQuestion.reading:"漢字已關閉：目前以假名顯示";$("reading").classList.toggle("hidden",!showKanji);$("kanjiToggle").textContent="漢字："+(showKanji?"開":"關");$("kanjiToggle").classList.toggle("active",showKanji);$("kanjiToggle").setAttribute("aria-pressed",String(showKanji));$("displayHint").textContent=showKanji?"顯示漢字與假名讀音":"只顯示假名，不顯示漢字"}
+$("kanjiToggle").onclick=()=>{showKanji=!showKanji;renderWord()};
+$("speakWord").onclick=()=>{if(!lastQuestion)return;if(!("speechSynthesis" in window)){ $("feedback").textContent="這個瀏覽器不支援語音播放，請改用 Safari 或 Chrome。";return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastQuestion.reading);utterance.lang="ja-JP";utterance.rate=0.85;utterance.pitch=1;utterance.onerror=()=>{$("feedback").textContent="發音播放失敗，請確認手機沒有靜音或限制語音播放。"};window.speechSynthesis.speak(utterance)};
+function pick(btn,choice){if(answeredLock)return;answeredLock=true;myStats.answered++;document.querySelectorAll(".answer").forEach(b=>b.disabled=true);socket.emit("answer",choice)}
+socket.on("answer:result",r=>{if(r.right){myStats.correct++;$("feedback").textContent="答對！造成 "+r.hit+" 點傷害！"+(r.combo>1?" 🔥 "+r.combo+" 連擊":"");$("feedback").className="feedback goodtxt"}else{$("feedback").textContent="答錯了！正確答案："+r.answer;$("feedback").className="feedback badtxt";document.querySelectorAll(".answer").forEach(b=>{if(b.textContent===r.answer)b.classList.add("good")})}});
+function renderBattle(r){let me=r.players.find(p=>p.id===myId),op=r.players.find(p=>p.id!==myId);if(me){$("myName").textContent=me.name;$("myBar").style.width=me.hp+"%";$("myHp").textContent=me.hp+" / 100 HP"}if(op){$("enemyName").textContent=op.name;$("enemyBar").style.width=op.hp+"%";$("enemyHp").textContent=op.hp+" / 100 HP"}}
+socket.on("game:over",d=>{let me=d.players.find(p=>p.id===myId);let op=d.players.find(p=>p.id!==myId);$("resultEmoji").textContent=d.winner===myId?"🏆":d.winner===null?"🤝":"💪";$("resultTitle").textContent=d.winner===myId?"你獲勝了！":d.winner===null?"平手！":"再接再厲！";$("resultDesc").textContent=d.reason==="disconnect"?"對手已離開房間。":`最終血量：你 ${me?.hp??0}　／　對手 ${op?.hp??0}`;$("myCorrect").textContent=me?.correct??myStats.correct;$("myAccuracy").textContent=me&&me.answered?Math.round(me.correct/me.answered*100)+"%":"—";show("result")});
+socket.on("opponent:left",()=>$("questionStatus").textContent="對手已離開。");
+socket.on("connect",()=>{});socket.on("disconnect",()=>{if(room)$("homeMsg").textContent="連線中斷，請重新整理頁面。"});
+$("backHome").onclick=()=>{room=null;roomState=null;show("home");socket.disconnect();socket.connect()};
+</script>
+<script>
 // Dictionary: fetches the same server-side vocabulary bank used by battle questions.
 let dictionaryWords=[];
 const dictSearch=$("dictSearch"), dictLevel=$("dictLevel"), wordList=$("wordList");
@@ -91,34 +122,5 @@ $("navDictionary").onclick=()=>{show("dictionary");$("navDictionary").classList.
 $("dictBack").onclick=()=>{$("navBattle").click()};
 dictSearch.addEventListener("input",renderDictionary);
 dictLevel.addEventListener("change",renderDictionary);
-
-</script><script>
-const socket=io();const $=id=>document.getElementById(id);let level="N3",room=null,myId=null,myStats={correct:0,answered:0},lastQuestion=null,answeredLock=false,roomState=null,showKanji=true;
-function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("active"));$(id).classList.add("active")}
-document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{document.querySelectorAll(".level").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");level=b.dataset.l});
-$("joinToggle").onclick=()=>{$("joinArea").classList.toggle("hidden");$("homeMsg").textContent=""};
-function name(){return $("name").value.trim().slice(0,12)||"玩家"}
-$("create").onclick=()=>{if(!socket.connected){$("homeMsg").textContent="正在連線，請稍候再試。";return}socket.emit("room:create",{name:name(),level},res=>{if(!res.ok){$("homeMsg").textContent=res.error;return}enterRoom(res)})};
-$("join").onclick=()=>{let code=$("roomInput").value.trim().toUpperCase();if(code.length!==4){$("homeMsg").textContent="請輸入 4 碼房間代碼。";return}socket.emit("room:join",{name:name(),code},res=>{if(!res.ok){$("homeMsg").textContent=res.error;return}enterRoom(res)})};
-function enterRoom(res){room=res.room.code;myId=res.you;roomState=res.room;renderLobby();show("lobby")}
-function renderLobby(){if(!roomState)return;$("roomCode").textContent=roomState.code;$("lobbyPlayers").innerHTML=roomState.players.map(p=>`<div class="playerbox"><div class="avatar">🧑‍🎓</div><b>${escapeHtml(p.name)}</b><span class="badge">${p.id===myId?"你":"已加入"}</span></div>`).join("")+(roomState.players.length<2?'<div class="playerbox"><div class="avatar">❔</div><b>等待玩家</b><span class="badge">尚未加入</span></div>':"");let ready=roomState.players.length===2;$("begin").disabled=!ready||roomState.players[0].id!==myId;$("begin").textContent=ready?(roomState.players[0].id===myId?"開始對戰":"等待房主開始"):"等待第二位玩家";$("lobbyMsg").textContent=ready?"兩位玩家都已就緒！房主可以開始。":"把房間代碼傳給朋友，等待對方加入。"}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("begin").onclick=()=>socket.emit("game:begin");
-$("leave").onclick=()=>{socket.disconnect();socket.connect();room=null;show("home")};
-socket.on("room:update",r=>{roomState=r;if($("lobby").classList.contains("active"))renderLobby();if($("game").classList.contains("active"))renderBattle(r)});
-socket.on("room:ready",()=>{$("lobbyMsg").textContent="朋友已加入！房主可以開始對戰。"});
-socket.on("game:start",d=>{level=d.level;myStats={correct:0,answered:0};$("gameLevel").textContent="JLPT "+d.level;$("clock").textContent="⏱ "+d.duration;$("feedback").textContent="比賽開始！";show("game")});
-socket.on("timer",t=>$("clock").textContent="⏱ "+t);
-socket.on("question",q=>{lastQuestion=q;answeredLock=false;renderWord();$("qLevel").textContent=level+" 單字";$("feedback").textContent="";$("feedback").className="feedback";$("answers").innerHTML="";q.choices.forEach(choice=>{let b=document.createElement("button");b.className="answer";b.textContent=choice;b.onclick=()=>pick(b,choice);$("answers").appendChild(b)})});
-
-function renderWord(){if(!lastQuestion)return;$("word").textContent=showKanji?lastQuestion.word:lastQuestion.reading;$("reading").textContent=showKanji?lastQuestion.reading:"漢字已關閉：目前以假名顯示";$("reading").classList.toggle("hidden",!showKanji);$("kanjiToggle").textContent="漢字："+(showKanji?"開":"關");$("kanjiToggle").classList.toggle("active",showKanji);$("kanjiToggle").setAttribute("aria-pressed",String(showKanji));$("displayHint").textContent=showKanji?"顯示漢字與假名讀音":"只顯示假名，不顯示漢字"}
-$("kanjiToggle").onclick=()=>{showKanji=!showKanji;renderWord()};
-$("speakWord").onclick=()=>{if(!lastQuestion)return;if(!("speechSynthesis" in window)){ $("feedback").textContent="這個瀏覽器不支援語音播放，請改用 Safari 或 Chrome。";return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(lastQuestion.reading);utterance.lang="ja-JP";utterance.rate=0.85;utterance.pitch=1;utterance.onerror=()=>{$("feedback").textContent="發音播放失敗，請確認手機沒有靜音或限制語音播放。"};window.speechSynthesis.speak(utterance)};
-function pick(btn,choice){if(answeredLock)return;answeredLock=true;myStats.answered++;document.querySelectorAll(".answer").forEach(b=>b.disabled=true);socket.emit("answer",choice)}
-socket.on("answer:result",r=>{if(r.right){myStats.correct++;$("feedback").textContent="答對！造成 "+r.hit+" 點傷害！"+(r.combo>1?" 🔥 "+r.combo+" 連擊":"");$("feedback").className="feedback goodtxt"}else{$("feedback").textContent="答錯了！正確答案："+r.answer;$("feedback").className="feedback badtxt";document.querySelectorAll(".answer").forEach(b=>{if(b.textContent===r.answer)b.classList.add("good")})}});
-function renderBattle(r){let me=r.players.find(p=>p.id===myId),op=r.players.find(p=>p.id!==myId);if(me){$("myName").textContent=me.name;$("myBar").style.width=me.hp+"%";$("myHp").textContent=me.hp+" / 100 HP"}if(op){$("enemyName").textContent=op.name;$("enemyBar").style.width=op.hp+"%";$("enemyHp").textContent=op.hp+" / 100 HP"}}
-socket.on("game:over",d=>{let me=d.players.find(p=>p.id===myId);let op=d.players.find(p=>p.id!==myId);$("resultEmoji").textContent=d.winner===myId?"🏆":d.winner===null?"🤝":"💪";$("resultTitle").textContent=d.winner===myId?"你獲勝了！":d.winner===null?"平手！":"再接再厲！";$("resultDesc").textContent=d.reason==="disconnect"?"對手已離開房間。":`最終血量：你 ${me?.hp??0}　／　對手 ${op?.hp??0}`;$("myCorrect").textContent=me?.correct??myStats.correct;$("myAccuracy").textContent=me&&me.answered?Math.round(me.correct/me.answered*100)+"%":"—";show("result")});
-socket.on("opponent:left",()=>$("questionStatus").textContent="對手已離開。");
-socket.on("connect",()=>{});socket.on("disconnect",()=>{if(room)$("homeMsg").textContent="連線中斷，請重新整理頁面。"});
-$("backHome").onclick=()=>{room=null;roomState=null;show("home");socket.disconnect();socket.connect()};
-</script></body></html>
+</script>
+</body></html>
