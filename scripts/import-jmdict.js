@@ -7,6 +7,7 @@ const path = require("node:path");
 const zlib = require("node:zlib");
 const { XMLParser } = require("fast-xml-parser");
 const { Readable } = require("node:stream");
+const { StringDecoder } = require("node:string_decoder");
 
 const SOURCE_URL = "https://www.edrdg.org/pub/Nihongo/JMdict_e.gz";
 const OUTPUT = path.join(__dirname, "..", "data", "jmdict.jsonl");
@@ -89,11 +90,12 @@ async function main() {
   const out = fs.createWriteStream(temp, { encoding: "utf8" });
   const input = await sourceStream();
   let pending = "";
+  const decoder = new StringDecoder("utf8");
   let count = 0;
   let first = true;
   try {
     for await (const chunk of input) {
-      pending += chunk.toString("utf8");
+      pending += decoder.write(chunk);
       let start;
       while ((start = pending.indexOf("<entry>")) !== -1) {
         const end = pending.indexOf("</entry>", start);
@@ -115,6 +117,7 @@ async function main() {
       // Discard DTD/header and whitespace; retain only a possible partial tag.
       if (pending.length > 64 && !pending.includes("<entry")) pending = pending.slice(-16);
     }
+    pending += decoder.end();
     await new Promise((resolve, reject) => out.end(resolve).on("error", reject));
     fs.renameSync(temp, OUTPUT);
     fs.writeFileSync(path.join(__dirname, "..", "data", "jmdict-meta.json"), JSON.stringify({
