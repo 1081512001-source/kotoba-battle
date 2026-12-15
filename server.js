@@ -9,14 +9,41 @@ const io = new Server(server, { cors: { origin: "*" } });
 app.use(express.static(path.join(__dirname, "public")));
 app.get("/health", (_, res) => res.json({ ok: true }));
 
-// Public vocabulary endpoint used by the study dictionary.
-// The current BANK is a small demonstration set, not an official JLPT list.
-app.get("/api/vocab", (_, res) => {
+// Public vocabulary endpoint. The current JLPT labels are provisional study
+// categories, not an official JLPT vocabulary list. Example sentences below
+// are original Kotoba Battle examples, not copied from third-party dictionaries.
+app.get("/api/vocab", (req, res) => {
+  const q = String(req.query.q || "").trim().toLocaleLowerCase();
+  const selectedLevel = String(req.query.level || "ALL").toUpperCase();
   const words = Object.entries(BANK).flatMap(([level, rows]) =>
-    rows.map(([word, reading, meaning]) => ({ level, word, reading, meaning }))
+    rows.map(([word, reading, meaning]) => ({
+      id: level + "-" + word,
+      level,
+      word,
+      reading,
+      meaning,
+      partOfSpeech: "詞性待補充",
+      levelSource: "暫定學習分類，非官方 JLPT 詞表",
+      examples: [{
+        japanese: "「" + word + "」という言葉の意味を辞書で調べました。",
+        chinese: "我查了「" + word + "」這個詞的意思。",
+        source: "Kotoba Battle 原創示範例句"
+      }]
+    }))
+  );
+  const filtered = words.filter(item =>
+    (selectedLevel === "ALL" || item.level === selectedLevel) &&
+    (!q || [item.word, item.reading, item.meaning, ...item.examples.map(e => e.japanese), ...item.examples.map(e => e.chinese)]
+      .some(value => String(value).toLocaleLowerCase().includes(q)))
   );
   res.set("Cache-Control", "public, max-age=300");
-  res.json({ total: words.length, levels: Object.keys(BANK), words });
+  res.json({
+    total: filtered.length,
+    allTotal: words.length,
+    levels: Object.keys(BANK),
+    words: filtered,
+    dataNote: "目前為示範詞庫；JLPT 等級為暫定分類，例句為 Kotoba Battle 原創示範句。"
+  });
 });
 
 const rooms = new Map();
