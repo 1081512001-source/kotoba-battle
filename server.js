@@ -48,7 +48,7 @@ app.get("/api/vocab", (req, res) => {
     levels: ["N5", "N4", "N3", "N2", "N1", "UNCLASSIFIED"],
     words,
     dataNote: importedVocabulary.length
-      ? "詞彙資料來源：JMdict / EDRDG（CC BY-SA 4.0）。英文釋義為來源資料；繁體中文釋義需逐步翻譯校對。未分級詞條不代表 JLPT 等級。"
+      ? "JMdict © James William Breen 與 EDRDG，依 CC BY-SA 4.0 使用。來源：https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project 。英文釋義為來源資料；繁體中文釋義需逐步翻譯校對。未分級詞條不代表 JLPT 等級。"
       : "目前使用 60 個示範單字。尚未匯入 JMdict；示範級別不是官方 JLPT 詞表。"
   });
 });
