@@ -2,6 +2,7 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const path = require("path");
+const fs = require("fs");
 
 const app = express();
 const server = http.createServer(app);
@@ -15,34 +16,40 @@ app.get("/health", (_, res) => res.json({ ok: true }));
 app.get("/api/vocab", (req, res) => {
   const q = String(req.query.q || "").trim().toLocaleLowerCase();
   const selectedLevel = String(req.query.level || "ALL").toUpperCase();
-  const words = Object.entries(BANK).flatMap(([level, rows]) =>
-    rows.map(([word, reading, meaning]) => ({
-      id: level + "-" + word,
-      level,
-      word,
-      reading,
-      meaning,
-      partOfSpeech: "詞性待補充",
-      levelSource: "暫定學習分類，非官方 JLPT 詞表",
-      examples: [{
-        japanese: "「" + word + "」という言葉の意味を辞書で調べました。",
-        chinese: "我查了「" + word + "」這個詞的意思。",
-        source: "Kotoba Battle 原創示範例句"
-      }]
-    }))
-  );
-  const filtered = words.filter(item =>
-    (selectedLevel === "ALL" || item.level === selectedLevel) &&
-    (!q || [item.word, item.reading, item.meaning, ...item.examples.map(e => e.japanese), ...item.examples.map(e => e.chinese)]
-      .some(value => String(value).toLocaleLowerCase().includes(q)))
-  );
+  const page = Math.max(1, Number.parseInt(req.query.page || "1", 10) || 1);
+  const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit || "50", 10) || 50));
+  const allWords = getVocabularyRows();
+  const filtered = allWords.filter(item => {
+    const levelMatch = selectedLevel === "ALL" || item.level === selectedLevel;
+    const searchable = [
+      item.word, item.reading, item.meaning, item.meaningZh,
+      ...(item.forms || []), ...(item.readings || []), ...(item.meaningEn || []),
+      ...(item.partOfSpeech || []),
+      ...(item.examples || []).flatMap(example => [example.japanese, example.chinese])
+    ];
+    const queryMatch = !q || searchable.some(value => String(value || "").toLocaleLowerCase().includes(q));
+    return levelMatch && queryMatch;
+  });
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const words = filtered.slice((page - 1) * limit, page * limit).map(item => ({
+    ...item,
+    meaning: item.meaningZh || item.meaning || (item.meaningEn || []).slice(0, 3).join("；") || "中文釋義待整理",
+    meaningZhStatus: item.meaningZh ? "已整理" : "待繁體中文翻譯與校對"
+  }));
   res.set("Cache-Control", "public, max-age=300");
   res.json({
-    total: filtered.length,
-    allTotal: words.length,
-    levels: Object.keys(BANK),
-    words: filtered,
-    dataNote: "目前為示範詞庫；JLPT 等級為暫定分類，例句為 Kotoba Battle 原創示範句。"
+    total,
+    allTotal: allWords.length,
+    page,
+    limit,
+    totalPages,
+    hasMore: page < totalPages,
+    levels: ["N5", "N4", "N3", "N2", "N1", "UNCLASSIFIED"],
+    words,
+    dataNote: importedVocabulary.length
+      ? "詞彙資料來源：JMdict / EDRDG（CC BY-SA 4.0）。英文釋義為來源資料；繁體中文釋義需逐步翻譯校對。未分級詞條不代表 JLPT 等級。"
+      : "目前使用 60 個示範單字。尚未匯入 JMdict；示範級別不是官方 JLPT 詞表。"
   });
 });
 
@@ -59,6 +66,43 @@ N2:[
 N1:[
 ["顕著","けんちょ","顯著","隱密","曖昧","平凡"],["懸念","けねん","擔憂、掛念","確信","期待","滿足"],["踏襲","とうしゅう","沿襲、承襲","革新","廢除","批判"],["逸脱","いつだつ","脫離、偏離","遵守","融合","集中"],["脆弱","ぜいじゃく","脆弱","堅固","敏捷","寬廣"],["是正","ぜせい","改正、糾正","維持","隱瞞","擴大"],["緩和","かんわ","緩和","強化","激化","禁止"],["顧みる","かえりみる","回顧、反省","展望","忽略","模仿"],["おろそか","おろそか","疏忽、怠慢","仔細","誠實","謹慎"],["払拭","ふっしょく","消除","保留","擴散","累積"],["拮抗","きっこう","勢均力敵","一面倒","妥協","衝突"],["抜本的","ばっぽんてき","根本性的","表面的","暫時的","局部的"]]
 };
+
+let importedVocabulary = [];
+try {
+  const datasetPath = path.join(__dirname, "data", "jmdict.json");
+  if (fs.existsSync(datasetPath)) {
+    const dataset = JSON.parse(fs.readFileSync(datasetPath, "utf8"));
+    if (Array.isArray(dataset.words)) importedVocabulary = dataset.words;
+    console.log("Loaded " + importedVocabulary.length + " JMdict entries");
+  }
+} catch (error) {
+  console.error("Could not load data/jmdict.json:", error.message);
+}
+function getVocabularyRows() {
+  if (importedVocabulary.length) {
+    return importedVocabulary.map(item => ({
+      ...item,
+      level: item.jlptLevel || "UNCLASSIFIED",
+      meaning: item.meaningZh || (item.meaningEn || []).slice(0, 3).join("；")
+    }));
+  }
+  return Object.entries(BANK).flatMap(([level, rows]) => rows.map(([word, reading, meaning]) => ({
+    id: level + "-" + word,
+    level,
+    word,
+    reading,
+    meaning,
+    meaningZh: meaning,
+    meaningEn: [],
+    partOfSpeech: ["詞性待補充"],
+    levelSource: "暫定學習分類，非官方 JLPT 詞表",
+    examples: [{
+      japanese: "「" + word + "」という言葉の意味を辞書で調べました。",
+      chinese: "我查了「" + word + "」這個詞的意思。",
+      source: "Kotoba Battle 原創示範例句"
+    }]
+  })));
+}
 
 function code(){ return Math.random().toString(36).slice(2,6).toUpperCase(); }
 function publicRoom(r){ return {code:r.code, level:r.level, status:r.status, players:[...r.players.values()].map(p=>({id:p.id,name:p.name,hp:p.hp,ready:p.ready,correct:p.correct,answered:p.answered}))}; }
