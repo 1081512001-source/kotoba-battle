@@ -313,6 +313,474 @@
           "source": "Kotoba Battle 原創例句"
         }
       ]
+    },
+    "曖昧|あいまい": {
+      "meaningZh": "模糊；含糊不清；不明確",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "彼の返事は曖昧で、賛成なのか反対なのか分かりません。",
+          "chinese": "他的回答含糊不清，讓人不知道他究竟贊成還是反對。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "影響|えいきょう": {
+      "meaningZh": "影響；作用",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "睡眠不足は仕事の効率に影響します。",
+          "chinese": "睡眠不足會影響工作效率。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "維持|いじ": {
+      "meaningZh": "維持；保持原有狀態",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "健康を維持するために、毎日歩いています。",
+          "chinese": "為了維持健康，我每天都會走路。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "余裕|よゆう": {
+      "meaningZh": "餘裕；從容；富餘的時間或空間",
+      "partOfSpeech": [
+        "名詞"
+      ],
+      "examples": [
+        {
+          "japanese": "出発までまだ時間に余裕があります。",
+          "chinese": "距離出發還有充裕的時間。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "判断|はんだん": {
+      "meaningZh": "判斷；作出決定",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "情報をよく確認してから判断してください。",
+          "chinese": "請仔細確認資訊後再做判斷。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "状況|じょうきょう": {
+      "meaningZh": "情況；狀態；局勢",
+      "partOfSpeech": [
+        "名詞"
+      ],
+      "examples": [
+        {
+          "japanese": "現場の状況を詳しく説明してください。",
+          "chinese": "請詳細說明現場的情況。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "疑う|うたがう": {
+      "meaningZh": "懷疑；不相信；猜疑",
+      "partOfSpeech": [
+        "五段動詞（う）"
+      ],
+      "examples": [
+        {
+          "japanese": "証拠がないのに、彼を疑うべきではありません。",
+          "chinese": "沒有證據的話，不應該懷疑他。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "豊か|ゆたか": {
+      "meaningZh": "豐富的；富足的；充裕的",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "この町は自然が豊かで、空気もきれいです。",
+          "chinese": "這個城鎮自然資源豐富，空氣也很清新。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "避ける|さける": {
+      "meaningZh": "避開；避免",
+      "partOfSpeech": [
+        "一段動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "混雑を避けるために、朝早く出発しました。",
+          "chinese": "為了避開人潮，我一大早就出發了。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "比較|ひかく": {
+      "meaningZh": "比較；對照",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "二つの商品を比較してから買いました。",
+          "chinese": "比較兩項商品之後，我才購買。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "態度|たいど": {
+      "meaningZh": "態度；待人處事的方式",
+      "partOfSpeech": [
+        "名詞"
+      ],
+      "examples": [
+        {
+          "japanese": "彼はいつも落ち着いた態度で話します。",
+          "chinese": "他總是以沉穩的態度說話。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "貴重|きちょう": {
+      "meaningZh": "珍貴的；寶貴的",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "旅行中に貴重な経験をすることができました。",
+          "chinese": "旅行途中，我獲得了寶貴的經驗。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "促進|そくしん": {
+      "meaningZh": "促進；推動；使進展加快",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "この制度は地域の交流を促進します。",
+          "chinese": "這項制度能促進地方交流。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "妥当|だとう": {
+      "meaningZh": "妥當；適當；合理",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "費用としては妥当な金額だと思います。",
+          "chinese": "我認為這筆費用是合理的金額。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "著しい|いちじるしい": {
+      "meaningZh": "顯著的；明顯的；非常突出的",
+      "partOfSpeech": [
+        "い形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "この地域では人口の減少が著しいです。",
+          "chinese": "這個地區的人口減少情況非常顯著。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "懸命|けんめい": {
+      "meaningZh": "拼命的；竭盡全力的",
+      "partOfSpeech": [
+        "な形容詞・副詞"
+      ],
+      "examples": [
+        {
+          "japanese": "彼女は合格するために懸命に勉強しました。",
+          "chinese": "她為了考上而拼命讀書。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "把握|はあく": {
+      "meaningZh": "掌握；充分理解；了解",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "まず問題の全体像を把握しましょう。",
+          "chinese": "首先來掌握問題的全貌吧。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "慎重|しんちょう": {
+      "meaningZh": "慎重；謹慎；小心仔細",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "大切な契約なので、慎重に検討します。",
+          "chinese": "因為是重要的合約，所以會慎重考慮。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "円滑|えんかつ": {
+      "meaningZh": "順利；圓滑；沒有阻礙",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "話し合いが円滑に進むように準備しました。",
+          "chinese": "我事先做了準備，讓討論能順利進行。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "該当|がいとう": {
+      "meaningZh": "符合；相當於；適用於",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "条件に該当する人は窓口で申し込んでください。",
+          "chinese": "符合條件的人請到櫃檯申請。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "携わる|たずさわる": {
+      "meaningZh": "從事；參與；投身於",
+      "partOfSpeech": [
+        "五段動詞（る）"
+      ],
+      "examples": [
+        {
+          "japanese": "大学を卒業してから、医療の仕事に携わっています。",
+          "chinese": "大學畢業後，我一直從事醫療相關工作。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "著者|ちょしゃ": {
+      "meaningZh": "作者；著書的人",
+      "partOfSpeech": [
+        "名詞"
+      ],
+      "examples": [
+        {
+          "japanese": "この本の著者は日本語の先生です。",
+          "chinese": "這本書的作者是一位日文老師。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "補う|おぎなう": {
+      "meaningZh": "補足；彌補；補充不足",
+      "partOfSpeech": [
+        "五段動詞（う）"
+      ],
+      "examples": [
+        {
+          "japanese": "不足している栄養は食事で補いましょう。",
+          "chinese": "不足的營養就透過飲食來補充吧。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "見込み|みこみ": {
+      "meaningZh": "預期；可能性；估計",
+      "partOfSpeech": [
+        "名詞"
+      ],
+      "examples": [
+        {
+          "japanese": "工事は来月完成する見込みです。",
+          "chinese": "工程預計下個月完工。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "顕著|けんちょ": {
+      "meaningZh": "顯著；明顯突出",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "今年は海外からの観光客の増加が顕著です。",
+          "chinese": "今年來自海外的觀光客增加得非常明顯。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "懸念|けねん": {
+      "meaningZh": "憂慮；擔憂；令人掛心的事",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "安全面について、一つ懸念があります。",
+          "chinese": "關於安全方面，我有一項擔憂。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "踏襲|とうしゅう": {
+      "meaningZh": "沿襲；遵循既有做法",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "新しい計画は前回の方針を踏襲しています。",
+          "chinese": "新計畫沿用了上次的方針。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "逸脱|いつだつ": {
+      "meaningZh": "脫離；偏離；超出規範",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "規則から逸脱した行為は認められません。",
+          "chinese": "不允許有違反規則的行為。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "脆弱|ぜいじゃく": {
+      "meaningZh": "脆弱；不堅固；容易受損",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "このシステムにはセキュリティー上の脆弱な部分があります。",
+          "chinese": "這套系統在安全性方面有脆弱之處。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "是正|ぜせい": {
+      "meaningZh": "糾正；改正不當之處",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "不公平な制度を是正する必要があります。",
+          "chinese": "有必要糾正不公平的制度。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "緩和|かんわ": {
+      "meaningZh": "緩和；減輕；舒緩",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "新しい対策によって交通渋滞が緩和されました。",
+          "chinese": "透過新的措施，交通壅塞獲得了緩解。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "顧みる|かえりみる": {
+      "meaningZh": "回顧；反省；回頭看",
+      "partOfSpeech": [
+        "一段動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "過去の失敗を顧みて、同じ間違いを防ぎます。",
+          "chinese": "回顧過去的失敗，以避免重蹈覆轍。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "おろそか|おろそか": {
+      "meaningZh": "疏忽；怠慢；不認真",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "忙しくても、健康管理をおろそかにしてはいけません。",
+          "chinese": "即使很忙，也不能疏忽健康管理。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "払拭|ふっしょく": {
+      "meaningZh": "消除；掃除（疑慮、不安等）",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "丁寧な説明によって、利用者の不安を払拭しました。",
+          "chinese": "透過仔細說明，消除了使用者的不安。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "拮抗|きっこう": {
+      "meaningZh": "勢均力敵；互不相讓",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "両チームの実力は拮抗しています。",
+          "chinese": "兩支隊伍的實力勢均力敵。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "抜本的|ばっぽんてき": {
+      "meaningZh": "根本性的；從根本著手的",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "問題を解決するには、抜本的な改革が必要です。",
+          "chinese": "要解決問題，就需要根本性的改革。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
     }
   }
 }
