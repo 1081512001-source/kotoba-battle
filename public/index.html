@@ -77,7 +77,10 @@ $("backHome").onclick=()=>{room=null;roomState=null;show("home");socket.disconne
 </script>
 <script>
 // Dictionary: fetches the same server-side vocabulary bank used by battle questions.
-let dictionaryWords=[];\nlet dictionaryPage=1;\nlet dictionaryHasMore=false;\nlet dictionaryTotal=0;
+let dictionaryWords=[];
+let dictionaryPage=1;
+let dictionaryHasMore=false;
+let dictionaryTotal=0;
 const dictSearch=$("dictSearch"), dictLevel=$("dictLevel"), wordList=$("wordList");
 function renderDictionary(){
   const filtered=dictionaryWords;
