@@ -26,7 +26,7 @@ npm start
 開啟 `http://localhost:3000`。
 
 ## Render 部署
-- Build Command：`npm install`
+- Build Command：`npm install && npm run import:jmdict`
 - Start Command：`npm start`
 
 ## 更新既有 Render 網站
@@ -55,7 +55,7 @@ npm start
 
 - 匯入程式：`scripts/import-jmdict.js`
 - 預設從 EDRDG 官方下載 `JMdict_e.gz`，解析日文詞條、讀音、詞性代碼與英文釋義。
-- 產生資料檔：`data/jmdict.json`。此大型產物不需要手動貼進 HTML 或 `server.js`。
+- 產生資料檔：`data/jmdict.jsonl`（JSON Lines，每行一筆詞條）及 `data/jmdict-meta.json`。此大型產物不需要手動貼進 HTML 或 `server.js`。
 - 也可提供已下載的來源檔：`node scripts/import-jmdict.js ./JMdict_e.gz`
 - `/api/vocab` 支援 `q`、`level`、`page`、`limit`；每頁預設 50 筆、最多 100 筆，前端可逐頁載入。
 - 匯入後未分級詞條會標示「未分級」；不會把 JMdict 詞條冒充官方 JLPT N5～N1 分級。
@@ -68,7 +68,7 @@ npm start
 - **Build Command**：`npm install && npm run import:jmdict`
 - **Start Command**：`npm start`
 
-這個設定會在每次建置時從 EDRDG 下載當時的 JMdict 英文資料並產生 `data/jmdict.json`。若上游下載服務暫時無法使用，該次建置可能失敗；可改用本機匯入後部署資料檔的方式。
+這個設定會在每次建置時從 EDRDG 下載當時的 JMdict 英文資料並產生 `data/jmdict.jsonl`。若上游下載服務暫時無法使用，該次建置可能失敗；可改用本機匯入後部署資料檔的方式。
 
 ### JMdict 授權與致謝
 
@@ -80,6 +80,6 @@ JMdict 詞庫由 Electronic Dictionary Research and Development Group（EDRDG）
 
 ### 目前尚未完成
 
-- JMdict 英文釋義轉為自然、正確的繁體中文，需另行翻譯與人工校對。
+- JMdict 英文釋義尚未全面轉為自然、正確的繁體中文；網站會將未完成的詞條明確標示為待翻譯，不會把英文原文當成中文。仍需逐批翻譯與人工校對。
 - 例句資料仍需另行匯入合法授權句子，並逐句保留作者及授權資訊。
 - JMdict 本身不提供官方 JLPT 等級；分級功能需另找可驗證來源，否則保持未分級。
