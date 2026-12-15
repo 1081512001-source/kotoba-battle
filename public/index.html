@@ -14,7 +14,7 @@
 .word-reading{color:var(--cyan);font-size:14px;margin-left:8px}
 .word-meaning{color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
 .word-level{font-size:12px;color:var(--gold);border:1px solid var(--line);padding:5px 8px;border-radius:99px}
-.dict-empty{text-align:center;color:var(--muted);padding:24px 8px}
+.dict-empty{text-align:center;color:var(--muted);padding:24px 8px}.word-item{cursor:pointer}.word-item.expanded{border-color:var(--cyan)}.word-detail{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;color:var(--muted);line-height:1.65}.word-detail p{margin:7px 0}.word-detail .example-jp{color:var(--txt);font-size:15px;font-weight:750}.word-detail .example-zh{color:var(--cyan)}.example-source{display:block;color:#8d9abc;font-size:11px;margin-top:5px}
 @media(max-width:420px){.dict-tools{grid-template-columns:1fr}.dict-nav{position:sticky;top:0;z-index:2;background:var(--bg);padding:5px 0}}
 </style></head><body><main class="wrap">
 <header class="top"><div class="brand">ことば<span>バトル</span> ⚔</div><div class="muted" style="font-size:12px">日文學習與好友對戰</div></header><nav class="dict-nav" aria-label="主要功能"><button id="navBattle" class="active" type="button">⚔ 好友對戰</button><button id="navDictionary" type="button">📖 單字圖鑑</button></nav>
@@ -35,7 +35,7 @@
     </div>
     <div id="dictCount" class="dict-count">正在載入單字……</div>
     <div id="wordList" class="word-list" aria-live="polite"></div>
-    <p class="toolhint">目前為內建示範詞庫；等級僅作學習分類參考，並非官方完整 JLPT 詞表。</p>
+    <p id="dictSourceNote" class="toolhint">資料來源與授權資訊會隨詞庫擴充一併標示。</p>
     <button id="dictBack" class="secondary wide" type="button">返回好友對戰</button>
   </div>
 </section>
@@ -79,13 +79,8 @@ $("backHome").onclick=()=>{room=null;roomState=null;show("home");socket.disconne
 let dictionaryWords=[];
 const dictSearch=$("dictSearch"), dictLevel=$("dictLevel"), wordList=$("wordList");
 function renderDictionary(){
-  const q=(dictSearch.value||"").trim().toLocaleLowerCase();
-  const selected=dictLevel.value;
-  const filtered=dictionaryWords.filter(w=>
-    (selected==="ALL"||w.level===selected) &&
-    (!q||[w.word,w.reading,w.meaning].some(v=>String(v).toLocaleLowerCase().includes(q)))
-  );
-  $("dictCount").textContent=`找到 ${filtered.length} 個單字／共 ${dictionaryWords.length} 個`;
+  const filtered=dictionaryWords;
+  $("dictCount").textContent=`找到 ${filtered.length} 個單字`;
   wordList.replaceChildren();
   if(!filtered.length){
     const empty=document.createElement("div");empty.className="dict-empty";empty.textContent="找不到符合條件的單字，試試其他關鍵字或等級。";wordList.appendChild(empty);return;
@@ -100,18 +95,39 @@ function renderDictionary(){
     const meaning=document.createElement("div");meaning.className="word-meaning";meaning.textContent=w.meaning;
     main.append(title,meaning);
     const levelTag=document.createElement("span");levelTag.className="word-level";levelTag.textContent=w.level;
-    item.append(main,levelTag);wordList.appendChild(item);
+    item.append(main,levelTag);
+    const detail=document.createElement("div");detail.className="word-detail hidden";
+    const pos=document.createElement("p");pos.textContent="詞性："+(w.partOfSpeech||"待補充");
+    const exampleTitle=document.createElement("b");exampleTitle.textContent="例句";
+    detail.append(pos,exampleTitle);
+    (w.examples||[]).forEach(ex=>{
+      const jp=document.createElement("p");jp.className="example-jp";jp.textContent=ex.japanese;
+      const zh=document.createElement("p");zh.className="example-zh";zh.textContent=ex.chinese;
+      const source=document.createElement("small");source.className="example-source";source.textContent=ex.source||"";
+      detail.append(jp,zh,source);
+    });
+    const note=document.createElement("small");note.className="example-source";note.textContent=w.levelSource||"";
+    detail.append(note);
+    item.appendChild(detail);
+    item.tabIndex=0;
+    item.setAttribute("role","button");
+    item.setAttribute("aria-label",w.word+"，點擊查看例句");
+    const toggle=()=>{detail.classList.toggle("hidden");item.classList.toggle("expanded");};
+    item.addEventListener("click",toggle);
+    item.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();toggle();}});
+    wordList.appendChild(item);
   });
 }
 async function loadDictionary(){
-  if(dictionaryWords.length){renderDictionary();return;}
   $("dictCount").textContent="正在載入單字……";
   try{
-    const response=await fetch("/api/vocab");
+    const params=new URLSearchParams({q:dictSearch.value.trim(),level:dictLevel.value});
+    const response=await fetch("/api/vocab?"+params.toString());
     if(!response.ok)throw new Error("HTTP "+response.status);
     const data=await response.json();
     dictionaryWords=Array.isArray(data.words)?data.words:[];
     renderDictionary();
+    $("dictSourceNote").textContent=data.dataNote||"";
   }catch(error){
     $("dictCount").textContent="單字載入失敗，請確認網路連線後重新整理。";
     wordList.replaceChildren();
@@ -120,7 +136,7 @@ async function loadDictionary(){
 $("navBattle").onclick=()=>{show("home");$("navBattle").classList.add("active");$("navDictionary").classList.remove("active")};
 $("navDictionary").onclick=()=>{show("dictionary");$("navDictionary").classList.add("active");$("navBattle").classList.remove("active");loadDictionary()};
 $("dictBack").onclick=()=>{$("navBattle").click()};
-dictSearch.addEventListener("input",renderDictionary);
-dictLevel.addEventListener("change",renderDictionary);
+dictSearch.addEventListener("input",loadDictionary);
+dictLevel.addEventListener("change",loadDictionary);
 </script>
 </body></html>
