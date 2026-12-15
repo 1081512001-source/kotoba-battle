@@ -30,11 +30,12 @@
     <div class="dict-tools">
       <input id="dictSearch" type="search" placeholder="搜尋：食べる、たべる、吃……" aria-label="搜尋單字">
       <select id="dictLevel" aria-label="選擇 JLPT 等級">
-        <option value="ALL">全部等級</option><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option>
+        <option value="ALL">全部等級</option><option value="UNCLASSIFIED">未分級</option><option>N5</option><option>N4</option><option>N3</option><option>N2</option><option>N1</option>
       </select>
     </div>
     <div id="dictCount" class="dict-count">正在載入單字……</div>
     <div id="wordList" class="word-list" aria-live="polite"></div>
+    <button id="loadMoreWords" class="secondary wide hidden" type="button">載入更多單字</button>
     <p id="dictSourceNote" class="toolhint">資料來源與授權資訊會隨詞庫擴充一併標示。</p>
     <button id="dictBack" class="secondary wide" type="button">返回好友對戰</button>
   </div>
@@ -76,7 +77,7 @@ $("backHome").onclick=()=>{room=null;roomState=null;show("home");socket.disconne
 </script>
 <script>
 // Dictionary: fetches the same server-side vocabulary bank used by battle questions.
-let dictionaryWords=[];
+let dictionaryWords=[];\nlet dictionaryPage=1;\nlet dictionaryHasMore=false;\nlet dictionaryTotal=0;
 const dictSearch=$("dictSearch"), dictLevel=$("dictLevel"), wordList=$("wordList");
 function renderDictionary(){
   const filtered=dictionaryWords;
@@ -94,7 +95,7 @@ function renderDictionary(){
     title.append(kanji,reading);
     const meaning=document.createElement("div");meaning.className="word-meaning";meaning.textContent=w.meaning;
     main.append(title,meaning);
-    const levelTag=document.createElement("span");levelTag.className="word-level";levelTag.textContent=w.level;
+    const levelTag=document.createElement("span");levelTag.className="word-level";levelTag.textContent=w.level==="UNCLASSIFIED"?"未分級":w.level;
     item.append(main,levelTag);
     const detail=document.createElement("div");detail.className="word-detail hidden";
     const pos=document.createElement("p");pos.textContent="詞性："+(w.partOfSpeech||"待補充");
@@ -118,15 +119,21 @@ function renderDictionary(){
     wordList.appendChild(item);
   });
 }
-async function loadDictionary(){
+async function loadDictionary(page=1,append=false){
   $("dictCount").textContent="正在載入單字……";
+  $("loadMoreWords").classList.add("hidden");
   try{
-    const params=new URLSearchParams({q:dictSearch.value.trim(),level:dictLevel.value});
+    const params=new URLSearchParams({q:dictSearch.value.trim(),level:dictLevel.value,page:String(page),limit:"50"});
     const response=await fetch("/api/vocab?"+params.toString());
     if(!response.ok)throw new Error("HTTP "+response.status);
     const data=await response.json();
-    dictionaryWords=Array.isArray(data.words)?data.words:[];
+    const received=Array.isArray(data.words)?data.words:[];
+    dictionaryWords=append?dictionaryWords.concat(received):received;
+    dictionaryPage=data.page||page;
+    dictionaryHasMore=!!data.hasMore;
+    dictionaryTotal=Number(data.total||0);
     renderDictionary();
+    $("loadMoreWords").classList.toggle("hidden",!dictionaryHasMore);
     $("dictSourceNote").textContent=data.dataNote||"";
   }catch(error){
     $("dictCount").textContent="單字載入失敗，請確認網路連線後重新整理。";
@@ -136,7 +143,7 @@ async function loadDictionary(){
 $("navBattle").onclick=()=>{show("home");$("navBattle").classList.add("active");$("navDictionary").classList.remove("active")};
 $("navDictionary").onclick=()=>{show("dictionary");$("navDictionary").classList.add("active");$("navBattle").classList.remove("active");loadDictionary()};
 $("dictBack").onclick=()=>{$("navBattle").click()};
-dictSearch.addEventListener("input",loadDictionary);
-dictLevel.addEventListener("change",loadDictionary);
+dictSearch.addEventListener("input",()=>loadDictionary(1,false));
+dictLevel.addEventListener("change",()=>loadDictionary(1,false));\n$("loadMoreWords").onclick=()=>{if(dictionaryHasMore)loadDictionary(dictionaryPage+1,true)};
 </script>
 </body></html>
