@@ -93,14 +93,17 @@ function renderDictionary(){
     const kanji=document.createElement("span");kanji.className="word-kanji";kanji.textContent=w.word;
     const reading=document.createElement("span");reading.className="word-reading";reading.textContent=w.reading;
     title.append(kanji,reading);
-    const meaning=document.createElement("div");meaning.className="word-meaning";meaning.textContent=w.meaning;
+    const meaning=document.createElement("div");meaning.className="word-meaning";meaning.textContent=(w.meaningZh?"":"英文釋義：")+w.meaning;
     main.append(title,meaning);
     const levelTag=document.createElement("span");levelTag.className="word-level";levelTag.textContent=w.level==="UNCLASSIFIED"?"未分級":w.level;
     item.append(main,levelTag);
     const detail=document.createElement("div");detail.className="word-detail hidden";
-    const pos=document.createElement("p");pos.textContent="詞性："+(w.partOfSpeech||"待補充");
+    const pos=document.createElement("p");pos.textContent="詞性："+(Array.isArray(w.partOfSpeech)?w.partOfSpeech.join("、"):(w.partOfSpeech||"待補充"));
+    const zhStatus=document.createElement("p");zhStatus.textContent="繁體中文釋義："+(w.meaningZhStatus||"待校對");
+    detail.append(pos,zhStatus);
+    if(Array.isArray(w.meaningEn)&&w.meaningEn.length){const en=document.createElement("p");en.textContent="英文原始釋義："+w.meaningEn.join("；");detail.appendChild(en);}
     const exampleTitle=document.createElement("b");exampleTitle.textContent="例句";
-    detail.append(pos,exampleTitle);
+    detail.append(exampleTitle);
     (w.examples||[]).forEach(ex=>{
       const jp=document.createElement("p");jp.className="example-jp";jp.textContent=ex.japanese;
       const zh=document.createElement("p");zh.className="example-zh";zh.textContent=ex.chinese;
