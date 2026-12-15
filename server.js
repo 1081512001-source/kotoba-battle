@@ -23,6 +23,24 @@ app.get("/api/vocab", async (req, res) => {
   const hasImport = fs.existsSync(file);
   const words = [];
   let total = 0;
+  // Carefully reviewed Traditional Chinese glosses for common notation entries.
+  // Keep the original JMdict English gloss visible as source data.
+  const zhGlossOverrides = new Map([
+    ["repetition mark in katakana", "片假名重複符號（表示重複前面的片假名）"]
+  ]);
+  const enrichMeaning = item => {
+    const english = (item.meaningEn || []).map(x => String(x).trim());
+    const override = english.map(x => zhGlossOverrides.get(x.toLowerCase())).find(Boolean);
+    if (override && !item.meaningZh) {
+      item.meaningZh = override;
+      item.meaningZhStatus = "已整理（繁體中文詞條對照）";
+      if (!item.partOfSpeech || !item.partOfSpeech.length ||
+          item.partOfSpeech.every(x => /未分類|待補充/.test(String(x)))) {
+        item.partOfSpeech = ["文字／表記符號"];
+      }
+    }
+    return item;
+  };
   const matches = item => {
     if (selectedLevel !== "ALL" && selectedLevel !== (item.jlptLevel || "UNCLASSIFIED")) return false;
     const fields = [item.word,item.reading,item.meaningZh,...(item.forms||[]),...(item.readings||[]),...(item.meaningEn||[]),...(item.partOfSpeech||[])];
@@ -33,9 +51,10 @@ app.get("/api/vocab", async (req, res) => {
     for await (const line of rl) {
       if (!line.trim()) continue;
       let item; try { item=JSON.parse(line); } catch { continue; }
+      item = enrichMeaning(item);
       if (!matches(item)) continue;
       total++;
-      if (total>(page-1)*limit && words.length<limit) words.push({...item,level:item.jlptLevel||"UNCLASSIFIED",meaning:item.meaningZh||(item.meaningEn||[]).slice(0,3).join("；"),meaningZhStatus:item.meaningZh?"已整理":"待繁體中文翻譯與校對"});
+      if (total>(page-1)*limit && words.length<limit) words.push({...item,level:item.jlptLevel||"UNCLASSIFIED",meaning:item.meaningZh||(item.meaningEn||[]).slice(0,3).join("；"),meaningZhStatus:item.meaningZhStatus||(item.meaningZh?"已整理":"待繁體中文翻譯與校對")});
     }
   } else {
     const filtered=getVocabularyRows().filter(matches);
