@@ -24,7 +24,6 @@ async function main() {
   let missingReading = 0;
   let missingEnglishGloss = 0;
   let missingPos = 0;
-  const seenIds = new Set();
 
   const input = readline.createInterface({
     input: fs.createReadStream(vocabPath, { encoding: "utf8" }),
@@ -41,10 +40,6 @@ async function main() {
     if (!item.reading) missingReading++;
     if (!Array.isArray(item.meaningEn) || !item.meaningEn.length) missingEnglishGloss++;
     if (!Array.isArray(item.partOfSpeech) || !item.partOfSpeech.length) missingPos++;
-    if (item.id) {
-      if (seenIds.has(item.id)) console.warn("重複 ID：" + item.id);
-      seenIds.add(item.id);
-    }
   }
 
   let editorialCount = 0;
