@@ -23,21 +23,30 @@ app.get("/api/vocab", async (req, res) => {
   const hasImport = fs.existsSync(file);
   const words = [];
   let total = 0;
-  // Carefully reviewed Traditional Chinese glosses for common notation entries.
-  // Keep the original JMdict English gloss visible as source data.
-  const zhGlossOverrides = new Map([
-    ["repetition mark in katakana", "片假名重複符號（表示重複前面的片假名）"]
-  ]);
+  // Editorial overrides are human-reviewed Traditional Chinese entries and original examples.
+  let editorialEntries = {};
+  try {
+    const editorialPath = path.join(__dirname, "data", "editorial-overrides.json");
+    editorialEntries = JSON.parse(fs.readFileSync(editorialPath, "utf8")).entries || {};
+  } catch (error) {
+    console.warn("Editorial vocabulary file unavailable:", error.message);
+  }
   const enrichMeaning = item => {
-    const english = (item.meaningEn || []).map(x => String(x).trim());
-    const override = english.map(x => zhGlossOverrides.get(x.toLowerCase())).find(Boolean);
-    if (override && !item.meaningZh) {
-      item.meaningZh = override;
-      item.meaningZhStatus = "已整理（繁體中文詞條對照）";
-      if (!item.partOfSpeech || !item.partOfSpeech.length ||
-          item.partOfSpeech.every(x => /未分類|待補充/.test(String(x)))) {
-        item.partOfSpeech = ["文字／表記符號"];
+    const forms = [...new Set([...(item.forms || []), item.word].filter(Boolean))];
+    const readings = [...new Set([...(item.readings || []), item.reading].filter(Boolean))];
+    let editorial = null;
+    for (const form of forms) {
+      for (const reading of readings) {
+        editorial = editorialEntries[form + "|" + reading];
+        if (editorial) break;
       }
+      if (editorial) break;
+    }
+    if (editorial) {
+      item.meaningZh = editorial.meaningZh;
+      item.partOfSpeech = editorial.partOfSpeech;
+      item.examples = editorial.examples;
+      item.meaningZhStatus = "已人工整理（Kotoba Battle）";
     }
     return item;
   };
@@ -57,7 +66,7 @@ app.get("/api/vocab", async (req, res) => {
       if (total>(page-1)*limit && words.length<limit) words.push({...item,level:item.jlptLevel||"UNCLASSIFIED",meaning:item.meaningZh||"",meaningZhStatus:item.meaningZhStatus||(item.meaningZh?"已整理":"待繁體中文翻譯與校對")});
     }
   } else {
-    const filtered=getVocabularyRows().filter(matches);
+    const filtered=getVocabularyRows().map(enrichMeaning).filter(matches);
     total=filtered.length;
     words.push(...filtered.slice((page-1)*limit,page*limit));
   }
