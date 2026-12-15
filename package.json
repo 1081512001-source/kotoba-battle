@@ -6,7 +6,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "import:jmdict": "node scripts/import-jmdict.js"
+    "import:jmdict": "node scripts/import-jmdict.js",
+    "validate:vocab": "node scripts/validate-vocab.js"
   },
   "dependencies": {
     "express": "^4.21.2",
