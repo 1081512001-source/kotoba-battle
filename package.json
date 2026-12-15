@@ -5,10 +5,12 @@
   "description": "Mobile-friendly Japanese vocabulary multiplayer battle game",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "import:jmdict": "node scripts/import-jmdict.js"
   },
   "dependencies": {
     "express": "^4.21.2",
-    "socket.io": "^4.8.1"
+    "socket.io": "^4.8.1",
+    "fast-xml-parser": "^5.2.5"
   }
 }
