@@ -144,6 +144,7 @@ $("navBattle").onclick=()=>{show("home");$("navBattle").classList.add("active");
 $("navDictionary").onclick=()=>{show("dictionary");$("navDictionary").classList.add("active");$("navBattle").classList.remove("active");loadDictionary()};
 $("dictBack").onclick=()=>{$("navBattle").click()};
 dictSearch.addEventListener("input",()=>loadDictionary(1,false));
-dictLevel.addEventListener("change",()=>loadDictionary(1,false));\n$("loadMoreWords").onclick=()=>{if(dictionaryHasMore)loadDictionary(dictionaryPage+1,true)};
+dictLevel.addEventListener("change",()=>loadDictionary(1,false));
+$("loadMoreWords").onclick=()=>{if(dictionaryHasMore)loadDictionary(dictionaryPage+1,true)};
 </script>
 </body></html>
