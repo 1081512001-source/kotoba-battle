@@ -1,29 +1,23 @@
 #!/usr/bin/env node
 "use strict";
 
-// Import the official EDRDG JMdict English XML distribution.
-// Usage: npm run import:jmdict
-//    or: node scripts/import-jmdict.js ./JMdict_e.gz
+// Memory-bounded JMdict importer. Parses one <entry> at a time and writes JSONL.
 const fs = require("node:fs");
 const path = require("node:path");
 const zlib = require("node:zlib");
 const { XMLParser } = require("fast-xml-parser");
+const { Readable } = require("node:stream");
 
 const SOURCE_URL = "https://www.edrdg.org/pub/Nihongo/JMdict_e.gz";
-const OUTPUT = path.join(__dirname, "..", "data", "jmdict.json");
+const OUTPUT = path.join(__dirname, "..", "data", "jmdict.jsonl");
 
-function asArray(value) {
-  if (value == null) return [];
-  return Array.isArray(value) ? value : [value];
-}
+function asArray(value) { return value == null ? [] : Array.isArray(value) ? value : [value]; }
 function decodeXmlBuiltins(value) {
   return String(value)
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
 }
 function textOf(value) {
@@ -49,83 +43,97 @@ function decodePos(code) {
   };
   return map[code] || code.replace(/[&;]/g, "");
 }
-async function obtainSource() {
-  const supplied = process.argv[2];
-  if (supplied) {
-    const file = path.resolve(supplied);
-    if (!fs.existsSync(file)) throw new Error("找不到來源檔案：" + file);
-    return fs.readFileSync(file);
+
+async function sourceStream() {
+  const local = process.argv[2];
+  if (local) {
+    const input = fs.createReadStream(path.resolve(local));
+    return local.endsWith(".gz") ? input.pipe(zlib.createGunzip()) : input;
   }
-  console.log("正在從 EDRDG 官方伺服器下載 JMdict_e.gz……");
+  console.log("正在以串流方式下載 JMdict……");
   const response = await fetch(SOURCE_URL, { redirect: "follow" });
   if (!response.ok) throw new Error("下載失敗，HTTP " + response.status);
-  return Buffer.from(await response.arrayBuffer());
+  const body = Readable.fromWeb(response.body);
+  return body.pipe(zlib.createGunzip());
 }
-async function main() {
-  const raw = await obtainSource();
-  const xml = raw[0] === 0x1f && raw[1] === 0x8b ? zlib.gunzipSync(raw).toString("utf8") : raw.toString("utf8");
-  const parser = new XMLParser({
-    ignoreAttributes: true,
-    parseTagValue: false,
-    trimValues: true,
-    // JMdict has a large DTD with many named entities. Disable entity expansion
-    // to avoid the parser's 100,000-character expansion cap. Decode only XML
-    // built-ins and numeric references in textOf(); JMdict POS entities such as
-    // &n; remain literal and are translated safely by decodePos().
+
+function convertEntry(entry) {
+  const parsed = new XMLParser({
+    ignoreAttributes: true, parseTagValue: false, trimValues: true,
     processEntities: false,
-    isArray: (name) => ["entry","k_ele","r_ele","sense","pos","gloss","ke_inf","re_inf","misc","field","dial"].includes(name)
-  });
-  const parsed = parser.parse(xml);
-  const entries = asArray(parsed?.JMdict?.entry);
-  if (!entries.length) throw new Error("無法讀取 JMdict XML，請確認下載檔案格式。");
+    isArray: name => ["k_ele","r_ele","sense","pos","gloss"].includes(name)
+  }).parse("<JMdict>" + entry + "</JMdict>");
+  const item = asArray(parsed?.JMdict?.entry)[0];
+  if (!item) return null;
+  const kanji = asArray(item.k_ele).map(x => textOf(x.keb)).filter(Boolean);
+  const readings = asArray(item.r_ele).map(x => textOf(x.reb)).filter(Boolean);
+  const senses = asArray(item.sense);
+  const glosses = senses.flatMap(s => asArray(s.gloss).map(textOf)).filter(Boolean);
+  const pos = [...new Set(senses.flatMap(s => asArray(s.pos).map(textOf).filter(Boolean).map(decodePos)))];
+  const word = kanji[0] || readings[0];
+  if (!word || !glosses.length) return null;
+  return {
+    id: "jmdict-" + String(item.ent_seq || word),
+    word, forms: [...new Set(kanji)],
+    reading: readings[0] || word, readings: [...new Set(readings)],
+    meaningZh: null, meaningEn: [...new Set(glosses)],
+    partOfSpeech: pos, jlptLevel: null,
+    levelSource: "未分級：JMdict 不提供官方 JLPT 級別",
+    examples: [], source: "JMdict / EDRDG", sourceLicense: "CC BY-SA 4.0"
+  };
+}
 
-  const words = [];
-  for (const entry of entries) {
-    const kanji = asArray(entry.k_ele).map(x => textOf(x.keb)).filter(Boolean);
-    const readings = asArray(entry.r_ele).map(x => textOf(x.reb)).filter(Boolean);
-    const senses = asArray(entry.sense);
-    const glosses = senses.flatMap(s => asArray(s.gloss).map(textOf)).filter(Boolean);
-    const pos = [...new Set(senses.flatMap(s => asArray(s.pos).map(textOf).filter(Boolean).map(decodePos)))];
-    const primaryWord = kanji[0] || readings[0];
-    const primaryReading = readings[0] || primaryWord;
-    if (!primaryWord || !glosses.length) continue;
-    words.push({
-      id: "jmdict-" + String(entry.ent_seq || words.length + 1),
-      word: primaryWord,
-      forms: [...new Set(kanji)],
-      reading: primaryReading,
-      readings: [...new Set(readings)],
-      meaningZh: null,
-      meaningEn: [...new Set(glosses)],
-      partOfSpeech: pos,
-      jlptLevel: null,
-      levelSource: "未分級：JMdict 不提供官方 JLPT 級別",
-      examples: [],
-      source: "JMdict / EDRDG",
-      sourceLicense: "CC BY-SA 4.0"
-    });
-  }
-
+async function main() {
   fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
-  const dataset = {
-    meta: {
+  const temp = OUTPUT + ".tmp";
+  const out = fs.createWriteStream(temp, { encoding: "utf8" });
+  const input = await sourceStream();
+  let pending = "";
+  let count = 0;
+  let first = true;
+  try {
+    for await (const chunk of input) {
+      pending += chunk.toString("utf8");
+      let start;
+      while ((start = pending.indexOf("<entry>")) !== -1) {
+        const end = pending.indexOf("</entry>", start);
+        if (end === -1) {
+          pending = pending.slice(start);
+          break;
+        }
+        const rawEntry = pending.slice(start, end + 8);
+        const row = convertEntry(rawEntry);
+        if (row) {
+          if (!first) out.write("\n");
+          out.write(JSON.stringify(row));
+          first = false;
+          count++;
+          if (count % 10000 === 0) console.log("已處理 " + count + " 筆詞條");
+        }
+        pending = pending.slice(end + 8);
+      }
+      // Discard DTD/header and whitespace; retain only a possible partial tag.
+      if (pending.length > 64 && !pending.includes("<entry")) pending = pending.slice(-16);
+    }
+    await new Promise((resolve, reject) => out.end(resolve).on("error", reject));
+    fs.renameSync(temp, OUTPUT);
+    fs.writeFileSync(path.join(__dirname, "..", "data", "jmdict-meta.json"), JSON.stringify({
       name: "JMdict English vocabulary import",
       source: SOURCE_URL,
       sourceName: "Electronic Dictionary Research and Development Group (EDRDG)",
       license: "CC BY-SA 4.0",
       licenseUrl: "https://www.edrdg.org/edrdg/licence.html",
       importedAt: new Date().toISOString(),
-      entryCount: words.length,
-      notes: [
-        "English glosses are source data; Traditional Chinese meanings require editorial translation and review.",
-        "JLPT levels are intentionally null because this source does not provide official JLPT vocabulary levels.",
-        "Derived dictionary data must retain EDRDG attribution and comply with CC BY-SA 4.0."
-      ]
-    },
-    words
-  };
-  fs.writeFileSync(OUTPUT, JSON.stringify(dataset), "utf8");
-  console.log("匯入完成：" + words.length + " 筆詞條");
-  console.log("輸出位置：" + OUTPUT);
+      entryCount: count,
+      format: "JSON Lines (one entry per line)",
+      notes: ["English glosses are source data; Traditional Chinese meanings require editorial translation and review.", "JLPT levels are intentionally unassigned."]
+    }, null, 2));
+    console.log("匯入完成：" + count + " 筆詞條");
+    console.log("輸出位置：" + OUTPUT);
+  } catch (error) {
+    out.destroy();
+    try { fs.unlinkSync(temp); } catch {}
+    throw error;
+  }
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
