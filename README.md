@@ -42,3 +42,44 @@ npm start
 - 後續擴充詞義時，規劃採用 EDRDG 的 JMdict 資料，並依 EDRDG 授權要求標示來源及保留相關權利聲明：https://www.edrdg.org/edrdg/licence.html
 - 後續擴充例句時，規劃採用符合授權條件的 Tatoeba 句子；每筆句子須保留來源／作者及授權資訊，並遵守其 CC BY 2.0 FR 等適用條款：https://tatoeba.org/en/downloads
 - 不會把未經授權的第三方網站文章、詞條解說或例句直接大量複製進本站。
+
+## 大型詞庫匯入（JMdict）
+
+本專案已加入 JMdict 匯入程式：
+
+```bash
+npm install
+npm run import:jmdict
+npm start
+```
+
+- 匯入程式：`scripts/import-jmdict.js`
+- 預設從 EDRDG 官方下載 `JMdict_e.gz`，解析日文詞條、讀音、詞性代碼與英文釋義。
+- 產生資料檔：`data/jmdict.json`。此大型產物不需要手動貼進 HTML 或 `server.js`。
+- 也可提供已下載的來源檔：`node scripts/import-jmdict.js ./JMdict_e.gz`
+- `/api/vocab` 支援 `q`、`level`、`page`、`limit`；每頁預設 50 筆、最多 100 筆，前端可逐頁載入。
+- 匯入後未分級詞條會標示「未分級」；不會把 JMdict 詞條冒充官方 JLPT N5～N1 分級。
+- JMdict 英文版沒有繁體中文釋義，因此匯入資料的中文欄位先保持空白，網站會明確標示英文原始釋義及「繁體中文待翻譯與校對」。例句也不會憑空生成。
+
+### Render 設定
+
+若要讓 Render 在部署時建立詞庫，請到 Render 服務設定：
+
+- **Build Command**：`npm install && npm run import:jmdict`
+- **Start Command**：`npm start`
+
+這個設定會在每次建置時從 EDRDG 下載當時的 JMdict 英文資料並產生 `data/jmdict.json`。若上游下載服務暫時無法使用，該次建置可能失敗；可改用本機匯入後部署資料檔的方式。
+
+### JMdict 授權與致謝
+
+JMdict 詞庫由 Electronic Dictionary Research and Development Group（EDRDG）維護，資料依 EDRDG 的 CC BY-SA 4.0 條件使用。Kotoba Battle 不主張 JMdict 原始資料的著作權。任何重新散布或修改後的 JMdict 衍生詞庫，都必須保留來源標示並遵守相同或相容的 ShareAlike 授權。
+
+來源專案：https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project
+
+授權條款：https://www.edrdg.org/edrdg/licence.html
+
+### 目前尚未完成
+
+- JMdict 英文釋義轉為自然、正確的繁體中文，需另行翻譯與人工校對。
+- 例句資料仍需另行匯入合法授權句子，並逐句保留作者及授權資訊。
+- JMdict 本身不提供官方 JLPT 等級；分級功能需另找可驗證來源，否則保持未分級。
