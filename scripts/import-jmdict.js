@@ -20,7 +20,7 @@ function decodeXmlBuiltins(value) {
     .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
     .replace(/&amp;/g, "&")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
 }
 function textOf(value) {
@@ -124,7 +124,7 @@ async function main() {
     await finished(out);
     fs.renameSync(temp, OUTPUT);
     fs.writeFileSync(path.join(__dirname, "..", "data", "jmdict-meta.json"), JSON.stringify({
-      name: "JMdict English vocabulary import",
+      name: "JMdict vocabulary import",
       source: SOURCE_URL,
       sourceName: "Electronic Dictionary Research and Development Group (EDRDG)",
       license: "CC BY-SA 4.0",
@@ -132,7 +132,7 @@ async function main() {
       importedAt: new Date().toISOString(),
       entryCount: count,
       format: "JSON Lines (one entry per line)",
-      notes: ["English glosses are source data; Traditional Chinese meanings require editorial translation and review.", "JLPT levels are intentionally unassigned."]
+      notes: ["English glosses are source data; Traditional Chinese meanings require editorial translation and review.", "JLPT levels are intentionally unassigned.", "Numeric XML character references are decoded during import."]
     }, null, 2));
     console.log("匯入完成：" + count + " 筆詞條");
     console.log("輸出位置：" + OUTPUT);
