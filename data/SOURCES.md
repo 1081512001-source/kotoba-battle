@@ -15,9 +15,13 @@
 
 `data/editorial-overrides.json` 存放本專案整理的繁體中文釋義、詞性及原創例句。每筆例句標示「Kotoba Battle 原創例句」。人工內容應持續校對，不應把未檢查的機器翻譯標成已人工審核。
 
-## 其他語料
+## Tatoeba 例句語料（尚未匯入）
 
-未來若匯入 Tatoeba 或其他例句語料，必須逐筆保留句子作者、來源及原始授權。不得把不同授權的句子統一標成 CC0，也不得在未核實授權前把語料併入公開資料。
+- 官方下載頁：https://tatoeba.org/en/downloads
+- 一般句子資料依官方頁面以 CC BY 2.0 FR 發布；部分句子另有 CC0 1.0 子集，兩者必須分開處理。
+- 官方說明：日文與英文句子中有一部分源自 Tanaka Corpus，該部分屬公有領域；不可因此推論整份 Tatoeba 都是公有領域。
+- 若日後匯入，必須確認每筆句子的作者及授權／歸屬資訊，保留日文原句與翻譯句的連結；不可把不同授權的句子統一標成 CC0。
+- 參考：https://tatoeba.org/en/downloads 及 https://en.wiki.tatoeba.org/articles/show/using-the-tatoeba-corpus
 
 ## JLPT 分級
 
