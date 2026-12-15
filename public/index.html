@@ -84,7 +84,7 @@ let dictionaryTotal=0;
 const dictSearch=$("dictSearch"), dictLevel=$("dictLevel"), wordList=$("wordList");
 function renderDictionary(){
   const filtered=dictionaryWords;
-  $("dictCount").textContent=`找到 ${filtered.length} 個單字`;
+  $("dictCount").textContent=`共找到 ${dictionaryTotal} 個符合條件的單字，目前顯示 ${filtered.length} 個`;
   wordList.replaceChildren();
   if(!filtered.length){
     const empty=document.createElement("div");empty.className="dict-empty";empty.textContent="找不到符合條件的單字，試試其他關鍵字或等級。";wordList.appendChild(empty);return;
@@ -96,7 +96,7 @@ function renderDictionary(){
     const kanji=document.createElement("span");kanji.className="word-kanji";kanji.textContent=w.word;
     const reading=document.createElement("span");reading.className="word-reading";reading.textContent=w.reading;
     title.append(kanji,reading);
-    const meaning=document.createElement("div");meaning.className="word-meaning";meaning.textContent=(w.meaningZh?"":"英文釋義：")+w.meaning;
+    const meaning=document.createElement("div");meaning.className="word-meaning";meaning.textContent=w.meaningZh||"繁體中文釋義：待翻譯與校對";
     main.append(title,meaning);
     const levelTag=document.createElement("span");levelTag.className="word-level";levelTag.textContent=w.level==="UNCLASSIFIED"?"未分級":w.level;
     item.append(main,levelTag);
@@ -107,12 +107,13 @@ function renderDictionary(){
     if(Array.isArray(w.meaningEn)&&w.meaningEn.length){const en=document.createElement("p");en.textContent="英文原始釋義："+w.meaningEn.join("；");detail.appendChild(en);}
     const exampleTitle=document.createElement("b");exampleTitle.textContent="例句";
     detail.append(exampleTitle);
-    (w.examples||[]).forEach(ex=>{
-      const jp=document.createElement("p");jp.className="example-jp";jp.textContent=ex.japanese;
-      const zh=document.createElement("p");zh.className="example-zh";zh.textContent=ex.chinese;
+    const examples=Array.isArray(w.examples)?w.examples:[];
+    if(examples.length){examples.forEach(ex=>{
+      const jp=document.createElement("p");jp.className="example-jp";jp.textContent=ex.japanese||"";
+      const zh=document.createElement("p");zh.className="example-zh";zh.textContent=ex.chinese||"";
       const source=document.createElement("small");source.className="example-source";source.textContent=ex.source||"";
       detail.append(jp,zh,source);
-    });
+    });}else{const noExample=document.createElement("p");noExample.textContent="目前尚無例句，後續會補充有來源與授權資訊的日文例句及中文翻譯。";detail.appendChild(noExample);}
     const note=document.createElement("small");note.className="example-source";note.textContent=w.levelSource||"";
     detail.append(note);
     item.appendChild(detail);
