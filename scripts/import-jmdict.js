@@ -8,6 +8,8 @@ const zlib = require("node:zlib");
 const { XMLParser } = require("fast-xml-parser");
 const { Readable } = require("node:stream");
 const { StringDecoder } = require("node:string_decoder");
+const { once } = require("node:events");
+const { finished } = require("node:stream/promises");
 
 const SOURCE_URL = "https://www.edrdg.org/pub/Nihongo/JMdict_e.gz";
 const OUTPUT = path.join(__dirname, "..", "data", "jmdict.jsonl");
@@ -106,8 +108,8 @@ async function main() {
         const rawEntry = pending.slice(start, end + 8);
         const row = convertEntry(rawEntry);
         if (row) {
-          if (!first) out.write("\n");
-          out.write(JSON.stringify(row));
+          const line = (first ? "" : "\n") + JSON.stringify(row);
+          if (!out.write(line)) await once(out, "drain");
           first = false;
           count++;
           if (count % 10000 === 0) console.log("已處理 " + count + " 筆詞條");
@@ -118,7 +120,8 @@ async function main() {
       if (pending.length > 64 && !pending.includes("<entry")) pending = pending.slice(-16);
     }
     pending += decoder.end();
-    await new Promise((resolve, reject) => out.end(resolve).on("error", reject));
+    out.end();
+    await finished(out);
     fs.renameSync(temp, OUTPUT);
     fs.writeFileSync(path.join(__dirname, "..", "data", "jmdict-meta.json"), JSON.stringify({
       name: "JMdict English vocabulary import",
