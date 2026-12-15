@@ -54,7 +54,7 @@ app.get("/api/vocab", async (req, res) => {
       item = enrichMeaning(item);
       if (!matches(item)) continue;
       total++;
-      if (total>(page-1)*limit && words.length<limit) words.push({...item,level:item.jlptLevel||"UNCLASSIFIED",meaning:item.meaningZh||(item.meaningEn||[]).slice(0,3).join("；"),meaningZhStatus:item.meaningZhStatus||(item.meaningZh?"已整理":"待繁體中文翻譯與校對")});
+      if (total>(page-1)*limit && words.length<limit) words.push({...item,level:item.jlptLevel||"UNCLASSIFIED",meaning:item.meaningZh||"",meaningZhStatus:item.meaningZhStatus||(item.meaningZh?"已整理":"待繁體中文翻譯與校對")});
     }
   } else {
     const filtered=getVocabularyRows().filter(matches);
