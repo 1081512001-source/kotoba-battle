@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "description": "人工整理的繁體中文釋義、詞性與原創例句；等級沿用既有暫定分類。",
+  "entries": {
+    "食べる|たべる": {
+      "meaningZh": "吃；食用",
+      "partOfSpeech": [
+        "一段動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "毎朝、パンを食べます。",
+          "chinese": "我每天早上吃麵包。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "飲む|のむ": {
+      "meaningZh": "喝；飲用",
+      "partOfSpeech": [
+        "五段動詞（む）"
+      ],
+      "examples": [
+        {
+          "japanese": "食事のあとで、お茶を飲みます。",
+          "chinese": "吃完飯後，我會喝茶。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "学校|がっこう": {
+      "meaningZh": "學校",
+      "partOfSpeech": [
+        "名詞"
+      ],
+      "examples": [
+        {
+          "japanese": "妹は毎日、歩いて学校へ行きます。",
+          "chinese": "妹妹每天走路去學校。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "友達|ともだち": {
+      "meaningZh": "朋友",
+      "partOfSpeech": [
+        "名詞"
+      ],
+      "examples": [
+        {
+          "japanese": "週末に友達と映画を見ました。",
+          "chinese": "週末和朋友看了電影。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "大きい|おおきい": {
+      "meaningZh": "大的；尺寸或規模較大",
+      "partOfSpeech": [
+        "い形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "駅の前に大きい木があります。",
+          "chinese": "車站前面有一棵大樹。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "昨日|きのう": {
+      "meaningZh": "昨天",
+      "partOfSpeech": [
+        "名詞（時間）"
+      ],
+      "examples": [
+        {
+          "japanese": "昨日は家で日本語を勉強しました。",
+          "chinese": "昨天我在家學了日文。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "忙しい|いそがしい": {
+      "meaningZh": "忙碌的；沒有空閒的",
+      "partOfSpeech": [
+        "い形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "今週は仕事が多くて、とても忙しいです。",
+          "chinese": "這週工作很多，非常忙碌。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "駅|えき": {
+      "meaningZh": "車站",
+      "partOfSpeech": [
+        "名詞"
+      ],
+      "examples": [
+        {
+          "japanese": "駅で友達と待ち合わせをしました。",
+          "chinese": "我在車站和朋友碰面。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "買う|かう": {
+      "meaningZh": "買；購買",
+      "partOfSpeech": [
+        "五段動詞（う）"
+      ],
+      "examples": [
+        {
+          "japanese": "帰りにスーパーで牛乳を買います。",
+          "chinese": "回家途中會在超市買牛奶。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "美味しい|おいしい": {
+      "meaningZh": "好吃的；美味的",
+      "partOfSpeech": [
+        "い形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "母が作ったカレーはとても美味しいです。",
+          "chinese": "媽媽煮的咖哩非常好吃。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "家族|かぞく": {
+      "meaningZh": "家人；家庭成員",
+      "partOfSpeech": [
+        "名詞"
+      ],
+      "examples": [
+        {
+          "japanese": "私の家族は四人です。",
+          "chinese": "我的家人共有四個人。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "早い|はやい": {
+      "meaningZh": "早的；時間上較早",
+      "partOfSpeech": [
+        "い形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "明日は早いので、今夜は早く寝ます。",
+          "chinese": "明天要早起，所以今晚會早點睡。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "必要|ひつよう": {
+      "meaningZh": "必要；必需",
+      "partOfSpeech": [
+        "名詞・な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "申し込みには身分証明書が必要です。",
+          "chinese": "申請時需要身分證件。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "相談|そうだん": {
+      "meaningZh": "商量；諮詢；討論",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "困ったことがあれば、先生に相談してください。",
+          "chinese": "如果遇到困難，請向老師商量。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "経験|けいけん": {
+      "meaningZh": "經驗；親身經歷",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "海外で働いた経験があります。",
+          "chinese": "我有在海外工作的經驗。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "特別|とくべつ": {
+      "meaningZh": "特別；與平常不同",
+      "partOfSpeech": [
+        "な形容詞・副詞"
+      ],
+      "examples": [
+        {
+          "japanese": "今日は特別な日なので、家族と食事をします。",
+          "chinese": "今天是特別的日子，所以要和家人吃飯。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "連絡|れんらく": {
+      "meaningZh": "聯絡；通知",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "到着したら、私に連絡してください。",
+          "chinese": "抵達後請聯絡我。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "準備|じゅんび": {
+      "meaningZh": "準備；事前安排",
+      "partOfSpeech": [
+        "名詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "旅行の準備はもう終わりました。",
+          "chinese": "旅行的準備已經完成了。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "残念|ざんねん": {
+      "meaningZh": "遺憾；可惜；令人惋惜",
+      "partOfSpeech": [
+        "な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "雨で試合が中止になって残念です。",
+          "chinese": "比賽因下雨取消，真可惜。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "十分|じゅうぶん": {
+      "meaningZh": "充分；足夠",
+      "partOfSpeech": [
+        "副詞・な形容詞"
+      ],
+      "examples": [
+        {
+          "japanese": "時間は十分にあるので、ゆっくり考えてください。",
+          "chinese": "時間很充裕，請慢慢考慮。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "反対|はんたい": {
+      "meaningZh": "反對；相反；對面",
+      "partOfSpeech": [
+        "名詞・な形容詞・する動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "私はその計画に反対です。",
+          "chinese": "我反對那項計畫。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "間違える|まちがえる": {
+      "meaningZh": "弄錯；搞錯",
+      "partOfSpeech": [
+        "一段動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "住所を間違えて書いてしまいました。",
+          "chinese": "我不小心把地址寫錯了。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "続ける|つづける": {
+      "meaningZh": "繼續；持續做",
+      "partOfSpeech": [
+        "一段動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "毎日少しずつ日本語の勉強を続けています。",
+          "chinese": "我每天持續學一點日文。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    },
+    "迎える|むかえる": {
+      "meaningZh": "迎接；接來；迎來",
+      "partOfSpeech": [
+        "一段動詞"
+      ],
+      "examples": [
+        {
+          "japanese": "駅まで友達を迎えに行きます。",
+          "chinese": "我要去車站接朋友。",
+          "source": "Kotoba Battle 原創例句"
+        }
+      ]
+    }
+  }
+}
