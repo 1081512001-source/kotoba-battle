@@ -16,10 +16,20 @@ function asArray(value) {
   if (value == null) return [];
   return Array.isArray(value) ? value : [value];
 }
+function decodeXmlBuiltins(value) {
+  return String(value)
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)));
+}
 function textOf(value) {
   if (value == null) return "";
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  if (typeof value === "object" && "#text" in value) return String(value["#text"]);
+  if (typeof value === "string" || typeof value === "number") return decodeXmlBuiltins(value);
+  if (typeof value === "object" && "#text" in value) return decodeXmlBuiltins(value["#text"]);
   return "";
 }
 function decodePos(code) {
@@ -58,7 +68,11 @@ async function main() {
     ignoreAttributes: true,
     parseTagValue: false,
     trimValues: true,
-    processEntities: true,
+    // JMdict has a large DTD with many named entities. Disable entity expansion
+    // to avoid the parser's 100,000-character expansion cap. Decode only XML
+    // built-ins and numeric references in textOf(); JMdict POS entities such as
+    // &n; remain literal and are translated safely by decodePos().
+    processEntities: false,
     isArray: (name) => ["entry","k_ele","r_ele","sense","pos","gloss","ke_inf","re_inf","misc","field","dial"].includes(name)
   });
   const parsed = parser.parse(xml);
