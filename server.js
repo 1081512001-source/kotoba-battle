@@ -73,7 +73,11 @@ app.get("/api/vocab", async (req, res) => {
     const filtered=getVocabularyRows().map(enrichMeaning).filter(matches);
     total=filtered.length;
     words.push(...filtered.slice((page-1)*limit,page*limit));
-    for (const [key, editorial] of Object.entries(editorialEntries)) seenEditorialKeys.add(key);
+    for (const item of filtered) {
+      const forms = [...new Set([...(item.forms || []), item.word].filter(Boolean))];
+      const readings = [...new Set([...(item.readings || []), item.reading].filter(Boolean))];
+      for (const form of forms) for (const reading of readings) seenEditorialKeys.add(form + "|" + reading);
+    }
   }
   // Ensure every hand-curated entry is searchable even when the upstream JMdict
   // import omits symbols or uncommon forms that have no matching source record.
