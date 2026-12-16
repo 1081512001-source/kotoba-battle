@@ -23,6 +23,7 @@ app.get("/api/vocab", async (req, res) => {
   const hasImport = fs.existsSync(file);
   const words = [];
   let total = 0;
+  const seenEditorialKeys = new Set();
   // Editorial overrides are human-reviewed Traditional Chinese entries and original examples.
   let editorialEntries = {};
   try {
@@ -61,6 +62,9 @@ app.get("/api/vocab", async (req, res) => {
       if (!line.trim()) continue;
       let item; try { item=JSON.parse(line); } catch { continue; }
       item = enrichMeaning(item);
+      const itemForms = [...new Set([...(item.forms || []), item.word].filter(Boolean))];
+      const itemReadings = [...new Set([...(item.readings || []), item.reading].filter(Boolean))];
+      for (const form of itemForms) for (const reading of itemReadings) seenEditorialKeys.add(form + "|" + reading);
       if (!matches(item)) continue;
       total++;
       if (total>(page-1)*limit && words.length<limit) words.push({...item,level:item.jlptLevel||"UNCLASSIFIED",meaning:item.meaningZh||"",meaningZhStatus:item.meaningZhStatus||(item.meaningZh?"已整理":"待繁體中文翻譯與校對")});
@@ -69,6 +73,38 @@ app.get("/api/vocab", async (req, res) => {
     const filtered=getVocabularyRows().map(enrichMeaning).filter(matches);
     total=filtered.length;
     words.push(...filtered.slice((page-1)*limit,page*limit));
+    for (const [key, editorial] of Object.entries(editorialEntries)) seenEditorialKeys.add(key);
+  }
+  // Ensure every hand-curated entry is searchable even when the upstream JMdict
+  // import omits symbols or uncommon forms that have no matching source record.
+  const editorialOnly = [];
+  for (const [key, editorial] of Object.entries(editorialEntries)) {
+    if (seenEditorialKeys.has(key)) continue;
+    const splitAt = key.indexOf("|");
+    if (splitAt < 0) continue;
+    const word = key.slice(0, splitAt);
+    const reading = key.slice(splitAt + 1);
+    const item = {
+      id: "editorial-" + encodeURIComponent(key), word, reading,
+      forms: [word], readings: [reading], meaningZh: editorial.meaningZh,
+      meaningEn: [], partOfSpeech: editorial.partOfSpeech || [],
+      jlptLevel: null, level: "UNCLASSIFIED",
+      levelSource: "人工整理詞條；未指定 JLPT 等級",
+      examples: editorial.examples || [],
+      meaningZhStatus: "已人工整理（Kotoba Battle）",
+      source: "Kotoba Battle 編輯詞條"
+    };
+    if (matches(item)) editorialOnly.push(item);
+  }
+  total += editorialOnly.length;
+  const offset = (page - 1) * limit;
+  if (offset < total - editorialOnly.length) {
+    const alreadyOnPage = words.length;
+    const remainingSlots = Math.max(0, limit - alreadyOnPage);
+    words.push(...editorialOnly.slice(0, remainingSlots));
+  } else {
+    const editorialOffset = Math.max(0, offset - (total - editorialOnly.length));
+    words.push(...editorialOnly.slice(editorialOffset, editorialOffset + Math.max(0, limit - words.length)));
   }
   const metaPath=path.join(__dirname,"data","jmdict-meta.json");
   let meta=null; try { if(fs.existsSync(metaPath)) meta=JSON.parse(fs.readFileSync(metaPath,"utf8")); } catch {}
