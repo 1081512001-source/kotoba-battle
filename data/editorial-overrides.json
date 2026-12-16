@@ -781,6 +781,19 @@
           "source": "Kotoba Battle 原創例句"
         }
       ]
+    },
+    "ヽヽ|ヽヽ": {
+      "meaningZh": "片假名重複符號（表示重複前面的片假名）",
+      "partOfSpeech": [
+        "文字／表記符號"
+      ],
+      "examples": [
+        {
+          "japanese": "「ミヽヽ」のように、片仮名の繰り返しを表す記号です。",
+          "chinese": "這是用來表示片假名重複的符號，例如「ミヽヽ」。",
+          "source": "Kotoba Battle 原創說明例句"
+        }
+      ]
     }
   }
 }
