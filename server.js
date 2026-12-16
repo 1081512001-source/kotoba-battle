@@ -73,7 +73,7 @@ app.get("/api/vocab", async (req, res) => {
   const metaPath=path.join(__dirname,"data","jmdict-meta.json");
   let meta=null; try { if(fs.existsSync(metaPath)) meta=JSON.parse(fs.readFileSync(metaPath,"utf8")); } catch {}
   const totalPages=Math.max(1,Math.ceil(total/limit));
-  res.set("Cache-Control","public, max-age=300");
+  res.set("Cache-Control","no-store, no-cache, must-revalidate");
   res.json({total,allTotal:hasImport?(meta?.entryCount||total):getVocabularyRows().length,page,limit,totalPages,hasMore:page<totalPages,levels:["N5","N4","N3","N2","N1","UNCLASSIFIED"],words,dataNote:hasImport?"JMdict © James William Breen 與 EDRDG，依 CC BY-SA 4.0 使用。英文釋義為來源資料；繁體中文釋義需逐步翻譯校對。未分級詞條不代表 JLPT 等級。":"目前使用 60 個示範單字。尚未匯入 JMdict；示範級別不是官方 JLPT 詞表。"});
 });
 
