@@ -131,7 +131,7 @@ async function loadDictionary(page=1,append=false){
   $("loadMoreWords").classList.add("hidden");
   try{
     const params=new URLSearchParams({q:dictSearch.value.trim(),level:dictLevel.value,page:String(page),limit:"50"});
-    const response=await fetch("/api/vocab?"+params.toString());
+    const response=await fetch("/api/vocab?"+params.toString(),{cache:"no-store"});
     if(!response.ok)throw new Error("HTTP "+response.status);
     const data=await response.json();
     const received=Array.isArray(data.words)?data.words:[];
